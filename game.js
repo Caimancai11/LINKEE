@@ -60,15 +60,35 @@ const Game = {
     return Game.spares(g.teams[t]).length >= CHOOSE_COST && Game.missing(g.teams[t]).length > 0;
   },
 
-  startRound(g, rng) {
-    if (!g.deck.length) g.deck = shuffle(g.cardIds, rng);
+  // Quita una tarjeta borrada; si estaba en juego, la ronda se anula.
+  removeCard(g, id) {
+    g.cardIds = g.cardIds.filter((c) => c !== id);
+    g.deck = g.deck.filter((c) => c !== id);
+    if (g.card !== id) return;
+    g.card = null;
+    g.answering = null;
+    if (g.phase !== 'win') g.phase = g.winner === null ? 'board' : 'win';
+  },
+
+  draw(g, rng) {
+    if (!g.deck.length) {
+      const others = g.cardIds.filter((c) => c !== g.card);
+      g.deck = shuffle(others.length ? others : g.cardIds, rng);
+    }
     g.card = g.deck.shift();
-    g.reader = g.round % g.teams.length;
-    g.round++;
     g.revealed = 0;
     g.out = [];
     g.answering = null;
     g.scored = null;
+  },
+  // Cambia la tarjeta sin gastar la ronda: vuelven a jugar todos.
+  skip(g, rng) {
+    if (g.phase === 'round') Game.draw(g, rng);
+  },
+  startRound(g, rng) {
+    Game.draw(g, rng);
+    g.reader = g.round % g.teams.length;
+    g.round++;
     g.phase = g.mode === 'pass' ? 'handover' : 'round';
   },
   reveal(g) {

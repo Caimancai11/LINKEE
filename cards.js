@@ -1,29 +1,45 @@
 // Base de datos de tarjetas. Para añadir una, copia un objeto y usa un `id` nuevo.
+// `tema` es una clave de TEMAS y `dificultad` es 'facil' o 'normal'.
+const TEMAS = {
+  cine: 'Cine y series',
+  musica: 'Música',
+  ocio: 'Deporte, juegos y marcas',
+  mundo: 'Mundo e historia',
+  casa: 'De andar por casa',
+  propias: 'Nuestras tarjetas',
+};
+
 const CARDS = [
   {
     id: 1,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
-      '¿Cómo llamaban a Aldrin, el segundo hombre en pisar la Luna?',
-      '¿Cuál es el nombre artístico de la cantante J, la de «Price Tag»?',
-      '¿Cuál es el nombre de pila de Harrelson, el Haymitch de «Los juegos del hambre»?',
-      '¿Qué palabra completa el nombre del dinosaurio Tyrannosaurus…?',
+      'Completa el nombre de la web de los tests tontos: «…Feed»',
+      'Gorro de lana, mono amarillo y socio de Walter White. ¿Cómo se llama?',
+      '¿Cómo se llama en inglés el Pájaro Loco, el de la risa insoportable?',
+      'Brazos ridículos y dientes enormes. Completa: Tyrannosaurus…',
     ],
-    respuestas_pistas: ['Buzz', 'Jessie', 'Woody', 'Rex'],
+    respuestas_pistas: ['Buzz', 'Jesse (Jessie)', 'Woody', 'Rex'],
     vinculo: 'Personajes de «Toy Story»',
   },
   {
     id: 2,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
       '¿Qué se le echa a una maceta para plantar una flor?',
-      '¿Qué hermana de Serena Williams también fue número uno del tenis?',
-      '¿Cómo se apellidaba Freddie, el cantante de Queen?',
-      '¿Cómo se apellida Bruno, el de «Uptown Funk»?',
+      'Completa la pareja de hermanas del tenis: Serena y…',
+      'Bigote, chaqueta amarilla y puño en alto en Wembley: Freddie…',
+      '¿Adónde quiere mudarse Elon Musk?',
     ],
-    respuestas_pistas: ['Tierra', 'Venus', 'Mercury (Mercurio)', 'Mars (Marte)'],
+    respuestas_pistas: ['Tierra', 'Venus', 'Mercury (Mercurio)', 'Marte'],
     vinculo: 'Planetas del sistema solar',
   },
   {
     id: 3,
+    tema: 'ocio',
+    dificultad: 'facil',
     pistas: [
       '¿Qué adjetivo describe a alguien tosco y sin modales?',
       '¿Qué medalla ganó Carolina Marín en los Juegos de Río 2016?',
@@ -35,50 +51,60 @@ const CARDS = [
   },
   {
     id: 4,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
       '¿Qué hace el VAR con un gol en fuera de juego?',
       '¿Dónde miras en qué página empieza cada capítulo de un libro?',
       '¿Qué apodo tiene Petyr Baelish en «Juego de tronos»?',
-      '¿Qué emoji rojo mandas para decir «te quiero»?',
+      '¿Qué dibujas juntando las dos manos en una foto?',
     ],
     respuestas_pistas: ['Anular(lo)', 'Índice', 'Meñique', 'Corazón'],
     vinculo: 'Dedos de la mano',
   },
   {
     id: 5,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
-      '¿Cuál es el nombre de pila de Mescal, el protagonista de «Gladiator II»?',
-      '¿Cuál es el nombre de pila de Clooney?',
-      '¿Cuál es el nombre de pila de Wick, el asesino que venga a su perro?',
-      '¿Cómo se dice «estrella» en inglés?',
+      '¿Qué pulpo adivinaba los resultados del Mundial de 2010?',
+      '¿Cómo se llama el hermano pequeño de Peppa Pig?',
+      'Le matan al perro y se carga a media mafia: … Wick',
+      'Completa la saga galáctica: «… Wars»',
     ],
     respuestas_pistas: ['Paul', 'George', 'John', 'Star (Ringo Starr)'],
     vinculo: 'Los Beatles',
   },
   {
     id: 6,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Qué escultor del Renacimiento hizo un David de bronce?',
-      '¿Cuál es el nombre de pila de Silvestre, el Duque de «Sin tetas no hay paraíso»?',
-      '¿Cómo se llama en realidad Rafa Nadal?',
-      '¿Cuál es el nombre de pila de DiCaprio?',
+      '¿Quién se pasó cuatro años pintando un techo en el Vaticano?',
+      'Catorce Roland Garros y mil manías con las botellas. ¿Cuál es su nombre completo?',
+      'Se congeló en «Titanic» aunque cabía de sobra en la tabla. ¿Cómo se llama el actor?',
     ],
-    respuestas_pistas: ['Donatello', 'Miguel Ángel', 'Rafael', 'Leonardo'],
+    respuestas_pistas: ['Donatello', 'Miguel Ángel', 'Rafael (Nadal)', 'Leonardo (DiCaprio)'],
     vinculo: 'Las Tortugas Ninja',
   },
   {
     id: 7,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué personaje mitológico se enamoró de su propio reflejo?',
-      '¿Cómo se llama la hija mayor de «Los Increíbles»?',
+      'Pelo por la cara, se hace invisible y su familia viste de rojo. ¿Quién es?',
       '¿Quién ganó la primera edición de «Operación Triunfo»?',
       '¿Qué cóctel lleva tequila, licor de naranja y lima?',
     ],
-    respuestas_pistas: ['Narciso', 'Violeta', 'Rosa', 'Margarita'],
+    respuestas_pistas: ['Narciso', 'Violeta (de «Los Increíbles»)', 'Rosa', 'Margarita'],
     vinculo: 'Flores',
   },
   {
     id: 8,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué significa «Saw», el título de la saga de terror?',
       '¿Qué sube y baja para cerrar unos vaqueros?',
@@ -90,6 +116,8 @@ const CARDS = [
   },
   {
     id: 9,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Dónde vive Bob Esponja?',
       '¿Qué marca de reloj contrapone Shakira a un Casio en su canción con Bizarrap?',
@@ -101,39 +129,47 @@ const CARDS = [
   },
   {
     id: 10,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Qué género musical hizo famosa a Aretha Franklin?',
-      '¿Con qué nombre se conoce a la diseñadora Chanel?',
-      '¿Cómo se dice «arriba» en inglés?',
+      '¿Quién vendrá a por ti si no te duermes, según las abuelas?',
+      '¿Qué diría un ascensor inglés al subir?',
       '¿Cómo se dice «coches» en inglés?',
     ],
-    respuestas_pistas: ['Soul', 'Coco', 'Up', 'Cars'],
+    respuestas_pistas: ['Soul', '(El) Coco', 'Up', 'Cars'],
     vinculo: 'Películas de Pixar',
   },
   {
     id: 11,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
-      '¿A qué poeta griego se le atribuye la «Odisea»?',
-      '¿Cuál es el nombre de pila de Mandela?',
-      '¿Qué mujeriego de «Cómo conocí a vuestra madre» siempre va en traje?',
-      '¿Qué integrante de Blackpink nació en Tailandia?',
+      'Escribió sobre un señor que tarda diez años en volver a casa en barco. ¿Quién es?',
+      '¿Qué almirante inglés ganó en Trafalgar y tiene una columna en Londres?',
+      '«¡Legen… espera… dario!» ¿Quién lo dice?',
+      '¿Qué Mona recibe millones de visitas en el Louvre?',
     ],
-    respuestas_pistas: ['Homero', 'Nelson', 'Barney', 'Lisa'],
+    respuestas_pistas: ['Homero', 'Nelson', 'Barney (Stinson)', '(Mona) Lisa'],
     vinculo: 'Personajes de «Los Simpson»',
   },
   {
     id: 12,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo se apellidan los cuatro hermanos que persigue Lucky Luke?',
-      '¿Cuál es el nombre de pila del actor Penn?',
-      '¿Cómo se apellida Demi, la protagonista de «La sustancia»?',
-      '¿Cuál es el nombre de pila de Radcliffe, el actor de Harry Potter?',
+      'Completa al cantante jamaicano de «Temperature»: … Paul',
+      'En «La sustancia» se inyecta un líquido verde para rejuvenecer: Demi…',
+      'Dar cera, pulir cera. ¿Cómo se llama el alumno del señor Miyagi?',
     ],
     respuestas_pistas: ['(Timothy) Dalton', 'Sean (Connery)', '(Roger) Moore', 'Daniel (Craig)'],
     vinculo: 'Actores que han sido James Bond',
   },
   {
     id: 13,
+    tema: 'musica',
+    dificultad: 'facil',
     pistas: [
       '¿Qué palabra falta en el título de Raphael «… gran noche»?',
       '¿Desde qué plaza de Madrid se dan las campanadas?',
@@ -145,6 +181,8 @@ const CARDS = [
   },
   {
     id: 14,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
       '¿Qué animal tiene un aguijón venenoso en la cola?',
       '¿Con qué moneda se paga en Londres?',
@@ -156,6 +194,8 @@ const CARDS = [
   },
   {
     id: 15,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿Qué caballero del rey Arturo se enamoró de Ginebra?',
       '¿Cómo llamas a una chica que te hace reír?',
@@ -167,6 +207,8 @@ const CARDS = [
   },
   {
     id: 16,
+    tema: 'musica',
+    dificultad: 'facil',
     pistas: [
       '¿Qué palo sostiene las velas de un barco?',
       '¿Qué tipo de construcción es el Golden Gate?',
@@ -178,6 +220,8 @@ const CARDS = [
   },
   {
     id: 17,
+    tema: 'ocio',
+    dificultad: 'facil',
     pistas: [
       '¿Cómo se llama a un obrero sin especializar?',
       '¿Qué es Letizia desde 2014?',
@@ -189,6 +233,8 @@ const CARDS = [
   },
   {
     id: 18,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué chile verde ponen en rodajas en los nachos?',
       '¿Qué planta te deja ronchas si la rozas?',
@@ -200,6 +246,8 @@ const CARDS = [
   },
   {
     id: 19,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué programa tiene celdas, filas y columnas?',
       '¿Qué tipo de arma es Aguja, la de Arya Stark?',
@@ -211,6 +259,8 @@ const CARDS = [
   },
   {
     id: 20,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué árbol da las piñas que recoges en el monte?',
       '¿Qué objeto de Jack Sparrow no señala el norte?',
@@ -222,28 +272,34 @@ const CARDS = [
   },
   {
     id: 21,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué va a chocar contra la Tierra en «No mires arriba»?',
       '¿Qué instrumento toca Elton John?',
       '¿Qué prenda blanca suele llevar una novia?',
-      '¿Qué criatura marina es Ariel?',
+      'Cambió su voz por unas piernas. ¿Qué era Ariel?',
     ],
     respuestas_pistas: ['Cometa', 'Piano', 'Vestido', 'Sirena'],
     vinculo: 'Pueden tener cola',
   },
   {
     id: 22,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Qué sistema comprueba en tenis si la bola ha botado dentro?',
       '¿Qué araña tiene fama de comerse al macho?',
-      '¿Cuál era el nombre de lucha de Hogan, el del bigote rubio?',
-      '¿Qué dios nórdico controla el trueno?',
+      'Bigote rubio, bandana y camisetas rotas a tirones: … Hogan',
+      '¿Quién tiene un martillo que casi nadie más puede levantar?',
     ],
     respuestas_pistas: ['Ojo de Halcón', 'Viuda negra', 'Hulk', 'Thor'],
     vinculo: 'Los Vengadores',
   },
   {
     id: 23,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué son primavera, verano, otoño e invierno?',
       '¿Cómo se llama la camisa de flores típica de los turistas?',
@@ -255,10 +311,12 @@ const CARDS = [
   },
   {
     id: 24,
+    tema: 'musica',
+    dificultad: 'facil',
     pistas: [
-      '¿Cómo se apellida Oliver, el huérfano de Dickens?',
+      'Completa al huérfano más famoso de Londres: Oliver…',
       '¿Cómo se llama el movimiento para golpear la bola de golf?',
-      '¿Qué palabra falta en el título de la serie «… Bad»?',
+      'Un profesor de química se mete en líos: «… Bad»',
       '¿Qué son el kétchup y la mayonesa?',
     ],
     respuestas_pistas: ['Twist', 'Swing', 'Breaking', 'Salsas'],
@@ -266,9 +324,11 @@ const CARDS = [
   },
   {
     id: 25,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿Qué baile es típico de Buenos Aires?',
-      '¿Cuál es el nombre de pila de Santos, el rey de la bachata?',
+      'Completa la pareja: … y Julieta',
       '¿Qué tipo de negocio era el Gran Budapest de Wes Anderson?',
       '¿Qué premio de cine se entrega en Hollywood?',
     ],
@@ -277,6 +337,8 @@ const CARDS = [
   },
   {
     id: 26,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿Qué te dice una báscula?',
       '¿Qué significa «The Crown», el título de la serie?',
@@ -288,10 +350,12 @@ const CARDS = [
   },
   {
     id: 27,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué ave de Nueva Zelanda no puede volar?',
       '¿Qué explosivo de mano se lanza en «Call of Duty»?',
-      '¿Qué color es el nuevo negro, según la serie de Netflix?',
+      'Traduce la primera palabra de la serie de presas «Orange Is the New Black»',
       '¿Qué lleva un iPhone en la parte de atrás?',
     ],
     respuestas_pistas: ['Kiwi', 'Granada', 'Naranja', 'Manzana (mordida)'],
@@ -299,6 +363,8 @@ const CARDS = [
   },
   {
     id: 28,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué material cortan en «Maestros de la costura»?',
       '¿Qué nos dan las ovejas al esquilarlas?',
@@ -310,10 +376,12 @@ const CARDS = [
   },
   {
     id: 29,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿De dónde era el Lazarillo?',
       '¿Cómo se llama un corte profundo hecho con un cuchillo?',
-      '¿Cómo se apellida Santiago, el director de «Torrente»?',
+      'Actor, director y padre de Torrente: Santiago…',
       '¿Qué vino no es blanco ni rosado?',
     ],
     respuestas_pistas: ['(De) Tormes', 'Tajo', 'Segura', 'Tinto'],
@@ -321,17 +389,21 @@ const CARDS = [
   },
   {
     id: 30,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
       '¿Qué película de animación protagoniza el guacamayo azul Blu?',
       '¿En qué ciudad transcurre «A todo gas: Race», la de los derrapes?',
       '¿Qué ciudad completa el título de Woody Allen «Vicky Cristina…»?',
-      '¿En qué ciudad vive Emily en la serie de Netflix?',
+      'Boina, cruasanes y mil fotos para Instagram. ¿Dónde vive Emily?',
     ],
     respuestas_pistas: ['Río', 'Tokio', 'Barcelona', 'París'],
     vinculo: 'Ciudades que han acogido unos Juegos Olímpicos',
   },
   {
     id: 31,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Cuál es la capital de Finlandia?',
       '¿Cuál es la capital de Kenia?',
@@ -343,6 +415,8 @@ const CARDS = [
   },
   {
     id: 32,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué falta en el título «El … de los corderos»?',
       '¿Qué consigues si entras en el libro Guinness?',
@@ -354,6 +428,8 @@ const CARDS = [
   },
   {
     id: 33,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué día canta Rebecca Black en su canción viral?',
       '¿Qué animal es Bagheera, de «El libro de la selva»?',
@@ -365,17 +441,21 @@ const CARDS = [
   },
   {
     id: 34,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Qué otra palabra significa «adivinanza»?',
       '¿Cuántas caras tiene una moneda?',
       '¿Qué animales son Skipper, Kowalski, Rico y Cabo en «Madagascar»?',
-      '¿Cómo se llama en inglés el comodín de la baraja?',
+      '¿Qué carta vale por cualquier otra? Dilo en inglés',
     ],
     respuestas_pistas: ['Acertijo', 'Dos caras', 'Pingüinos', 'Joker'],
     vinculo: 'Villanos de Batman',
   },
   {
     id: 35,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
       '¿Qué juego de construcción usa piezas metálicas y tornillos?',
       '¿Qué tomas a cucharadas para la tos?',
@@ -387,17 +467,21 @@ const CARDS = [
   },
   {
     id: 36,
+    tema: 'musica',
+    dificultad: 'facil',
     pistas: [
       '¿Qué batalla fue la derrota definitiva de Napoleón?',
-      '¿Cuál es el nombre de pila de Alonso, el piloto asturiano?',
+      'El piloto que lleva años persiguiendo la victoria 33. ¿Cómo se llama?',
       '¿Qué tres letras se envían para pedir socorro?',
-      '¿Cómo dice un italiano «¡madre mía!»?',
+      '¿Qué grita un italiano si se le cae la pizza al suelo?',
     ],
-    respuestas_pistas: ['Waterloo', 'Fernando', 'SOS', 'Mamma mia'],
+    respuestas_pistas: ['Waterloo', 'Fernando (Alonso)', 'SOS', 'Mamma mia'],
     vinculo: 'Canciones de ABBA',
   },
   {
     id: 37,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo se llama hoy la antigua Persia?',
       '¿Qué palabra completa el meme del hombre musculoso, «Giga…»?',
@@ -409,8 +493,10 @@ const CARDS = [
   },
   {
     id: 38,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
-      '¿Cuál es el nombre de pila de Cumberbatch, el actor de Doctor Strange?',
+      'Completa el plato estrella del brunch: huevos…',
       '¿Qué sonido hace un pollito?',
       '¿Qué nombre suele poner en el DNI de un Paco?',
       '¿Qué animal es Mufasa?',
@@ -420,39 +506,47 @@ const CARDS = [
   },
   {
     id: 39,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué jugador protagoniza el documental «El último baile»?',
       '¿Cuál es el sexto planeta del sistema solar?',
       '¿Qué erizo azul corre a toda velocidad?',
-      '¿Qué hobbit interpreta Elijah Wood?',
+      'Bajito, descalzo y con una joya que hay que tirar a un volcán. ¿Quién es?',
     ],
     respuestas_pistas: ['Michael Jordan', 'Saturno', 'Sonic', 'Frodo'],
     vinculo: 'Tienen (o consiguen) anillos',
   },
   {
     id: 40,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
-      '¿Cómo se apellida el tenor Plácido?',
+      'Completa al tenor: Plácido…',
       '¿Cómo se titula la canción de La Oreja de Van Gogh sobre el 11-M?',
       '¿Cómo se llamaba el compañero de Robinson Crusoe?',
-      '¿Qué personaje interpreta Jenna Ortega en la serie de los Addams?',
+      'Trenzas, cara de pocos amigos y un baile viral. ¿Quién es?',
     ],
-    respuestas_pistas: ['Domingo', 'Jueves', 'Viernes', 'Miércoles'],
+    respuestas_pistas: ['Domingo', 'Jueves', 'Viernes', 'Miércoles (Addams)'],
     vinculo: 'Días de la semana',
   },
   {
     id: 41,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿En qué se convierte una oruga?',
       '¿Qué bebida energética tiene dos toros en el logo?',
       '¿Qué hada acompaña a Peter Pan?',
-      '¿Qué criaturas cría Daenerys Targaryen?',
+      '«¡Dracarys!» ¿Qué animales obedecen esa orden?',
     ],
     respuestas_pistas: ['Mariposa', 'Red Bull', 'Campanilla', 'Dragones'],
     vinculo: 'Tienen o dan alas',
   },
   {
     id: 42,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Dónde mete un náufrago su mensaje?',
       '¿Qué prenda con botones se lleva con corbata?',
@@ -464,6 +558,8 @@ const CARDS = [
   },
   {
     id: 43,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué cuesta encontrar en un pajar?',
       '¿Dónde metes la llave para abrir una puerta?',
@@ -475,42 +571,50 @@ const CARDS = [
   },
   {
     id: 44,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Cómo es alguien a quien le da vergüenza hablar con desconocidos?',
       '¿Cómo llamas a quien lo sabe todo?',
       '¿Cómo llamas a quien nunca oye el despertador?',
-      '¿Qué significa «Happy», el título de la canción de Pharrell Williams?',
+      'Completa la felicitación: «¡… Navidad!»',
     ],
     respuestas_pistas: ['Tímido', 'Sabio', 'Dormilón', 'Feliz'],
     vinculo: 'Los siete enanitos',
   },
   {
     id: 45,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué suena justo después de un relámpago?',
-      '¿Cuál era el nombre de pila de Chikilicuatre, el de Eurovisión?',
+      '¿Quién bailó el «Chiki-chiki» en Eurovisión? Di solo su nombre',
       '¿Qué echas a volar atado a un hilo?',
       '¿Quién lanza flechas para que la gente se enamore?',
     ],
-    respuestas_pistas: ['Trueno', 'Rodolfo', 'Cometa', 'Cupido'],
+    respuestas_pistas: ['Trueno', 'Rodolfo (Chikilicuatre)', 'Cometa', 'Cupido'],
     vinculo: 'Renos de Papá Noel',
   },
   {
     id: 46,
+    tema: 'ocio',
+    dificultad: 'facil',
     pistas: [
-      '¿Cuál es el nombre de pila de la Milá, primera presentadora de «Gran Hermano»?',
-      '¿Cómo se dice «asiento» en inglés?',
+      '«¡Hola, buenas noches!» Presentó el primer «Gran Hermano»: … Milá',
+      '«Take a…» ¿Qué te dice un inglés para que te sientes?',
       '¿Qué felino con manchas vive en la selva del Amazonas?',
-      '¿Cómo se apellidaba Nikola, el inventor rival de Edison?',
+      'Inventor, enemigo de Edison y muy amigo de las palomas: Nikola…',
     ],
     respuestas_pistas: ['Mercedes', 'Seat', 'Jaguar', 'Tesla'],
     vinculo: 'Marcas de coches',
   },
   {
     id: 47,
+    tema: 'ocio',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo se dice «conversar» en inglés?',
-      '¿Cómo se dice «furgonetas» en inglés?',
+      '¿Qué conducen los repartidores? En inglés y en plural',
       '¿Qué diosa griega representaba la victoria?',
       '¿Qué felino americano también se llama león de montaña?',
     ],
@@ -519,6 +623,8 @@ const CARDS = [
   },
   {
     id: 48,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Quién fue el primer ser vivo en orbitar la Tierra?',
       '¿Quién es la mascota de Mickey Mouse?',
@@ -530,6 +636,8 @@ const CARDS = [
   },
   {
     id: 49,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿Qué cereal germinado se usa para hacer cerveza?',
       '¿Dónde estaba el laberinto del Minotauro?',
@@ -541,6 +649,8 @@ const CARDS = [
   },
   {
     id: 50,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué ciudad es famosa por su morcilla de arroz y su catedral?',
       '¿Cómo está un enfermo que ya se ha recuperado?',
@@ -552,17 +662,21 @@ const CARDS = [
   },
   {
     id: 51,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo te quedas cuando te da vergüenza y no sabes qué decir?',
       '¿Qué dulce de chocolate se regala en cajas?',
-      '¿De qué nacionalidad es Steve Rogers, según su nombre de superhéroe?',
-      '¿Cómo se queda Macaulay Culkin en casa por Navidad?',
+      '¿Qué nacionalidad tiene alguien de Texas?',
+      'Un niño, dos ladrones y muchas trampas: «… en casa»',
     ],
     respuestas_pistas: ['Cortado', 'Bombón', 'Americano', 'Solo'],
     vinculo: 'Tipos de café',
   },
   {
     id: 52,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Con qué parte de un ave se escribía antiguamente?',
       '¿Qué lleva Minnie Mouse en la cabeza?',
@@ -574,9 +688,11 @@ const CARDS = [
   },
   {
     id: 53,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué nota sale al sumar varias y dividir?',
-      '¿Qué significa «New» en «New York»?',
+      'Completa la ciudad de los rascacielos: … York',
       '¿Qué es lo contrario de «vacía»?',
       '¿Qué le encanta comer a Winnie the Pooh?',
     ],
@@ -585,6 +701,8 @@ const CARDS = [
   },
   {
     id: 54,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo es alguien capaz de levantar mucho peso?',
       '¿Qué guardas en una hucha?',
@@ -596,17 +714,21 @@ const CARDS = [
   },
   {
     id: 55,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
-      '¿Cuál es el nombre de pila de Suárez, la actriz de «Las chicas del cable»?',
+      '¿De qué color es la Casa donde vive el presidente de Estados Unidos?',
       '¿Cómo se llaman las patatas con salsa picante?',
       '¿Qué se fue en toda España el 28 de abril de 2025?',
-      '¿Qué emoji amarillo mandas cuando hace buen tiempo?',
+      '¿Qué ponen los niños en la esquina de todos sus dibujos?',
     ],
     respuestas_pistas: ['Blanca', 'Bravas (Brava)', '(De la) Luz', '(Del) Sol'],
     vinculo: 'Costas españolas',
   },
   {
     id: 56,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
       '¿Cómo estás antes de levantarte como zombi en «The Walking Dead»?',
       '¿De qué color es la capa de Superman?',
@@ -618,10 +740,12 @@ const CARDS = [
   },
   {
     id: 57,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
       '¿Qué adverbio sale de «malo»?',
       '¿Cómo está una chica dolida y rencorosa tras una ruptura?',
-      '¿Qué palabra va delante de «Crush» en el juego de los caramelos?',
+      '🍬 Completa el juego al que está enganchada tu tía: «… Crush»',
       '¿Cómo llamas a un bizcocho pequeño?',
     ],
     respuestas_pistas: ['Malamente', 'Despechada («Despechá»)', 'Candy', 'Bizcochito'],
@@ -629,17 +753,21 @@ const CARDS = [
   },
   {
     id: 58,
+    tema: 'ocio',
+    dificultad: 'normal',
     pistas: [
       '¿Qué se forma en el agua cuando tiras una piedra?',
       '¿Qué es Marte?',
-      '¿Cuál es el nombre de pila de Isaac, el actor de «Moon Knight»?',
+      '¿Quién vive en un cubo de basura en «Barrio Sésamo»?',
       '¿Quién pintó «La maja desnuda»?',
     ],
-    respuestas_pistas: ['Ondas', 'Planeta', 'Óscar', 'Goya'],
+    respuestas_pistas: ['Ondas', 'Planeta', 'Óscar (el Gruñón)', 'Goya'],
     vinculo: 'Premios españoles y de Hollywood',
   },
   {
     id: 59,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
       '¿Qué cóctel de vodka y cerveza de jengibre se sirve en taza de cobre?',
       '¿Cómo se llama un mono muy pequeño de Sudamérica?',
@@ -651,6 +779,8 @@ const CARDS = [
   },
   {
     id: 60,
+    tema: 'ocio',
+    dificultad: 'facil',
     pistas: [
       '¿Cómo llamaban los romanos al río Guadalquivir?',
       '¿Qué ciudad catalana de casas de colores salió en «Juego de tronos»?',
@@ -662,21 +792,25 @@ const CARDS = [
   },
   {
     id: 61,
+    tema: 'ocio',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se dice «calor» en inglés?',
+      '¿En qué película se sientan Pacino y De Niro a tomar un café? Significa «calor»',
       '¿Qué música quiere salvar Ryan Gosling en «La La Land»?',
       '¿Qué falta en el título de la película de strippers «… Mike»?',
-      '¿Cómo se dice «toros» en inglés?',
+      '¿Qué animales corren por Pamplona en julio? Dilo en inglés',
     ],
     respuestas_pistas: ['Heat', 'Jazz', 'Magic', 'Bulls'],
     vinculo: 'Equipos de la NBA',
   },
   {
     id: 62,
+    tema: 'ocio',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo se titula en inglés la película de Mérida, la arquera pelirroja?',
       '¿Dónde vive el fantasma del musical?',
-      '¿Cómo se dice «Exploradora» en el título inglés de Dora?',
+      'Completa el título original: «Dora the…»',
       '¿Qué viaje haces para ver leones en África?',
     ],
     respuestas_pistas: ['Brave', '(En la) ópera (Opera)', 'Explorer', 'Safari'],
@@ -684,30 +818,36 @@ const CARDS = [
   },
   {
     id: 63,
+    tema: 'ocio',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se dice «equipos» en inglés?',
-      '¿Cómo se dice «palabra» en inglés?',
+      'En un partido siempre hay dos. ¿Cómo se llaman en inglés?',
+      'Completa el pasatiempo inglés: «Cross…»',
       '¿Cómo se titula en inglés la serie de Michael Scott y Dwight?',
-      '¿Cómo se dice «ventanas» en inglés?',
+      'En los rascacielos las limpian colgados de un cable. Dilo en inglés',
     ],
     respuestas_pistas: ['Teams', 'Word', '(The) Office', 'Windows'],
     vinculo: 'Productos de Microsoft',
   },
   {
     id: 64,
+    tema: 'ocio',
+    dificultad: 'normal',
     pistas: [
       '¿En qué isla está Yakarta?',
-      '¿Cómo se llama en inglés la piedra preciosa roja?',
+      '¿De qué piedra roja son los zapatos de Dorothy en «El mago de Oz»? Dilo en inglés',
       '¿Qué palabra completa el grupo cómico «Monty…»?',
-      '¿Cómo se apellida Taylor, la del «Eras Tour»?',
+      'Pulseras, purpurina y tres horas de concierto: Taylor…',
     ],
     respuestas_pistas: ['Java', 'Ruby', 'Python', 'Swift'],
     vinculo: 'Lenguajes de programación',
   },
   {
     id: 65,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
-      '¿Cuál es el nombre de pila del padre de Enrique Iglesias?',
+      '¿Qué Iglesias resucita en los memes cada verano?',
       '¿Qué metes en un zapato?',
       '¿En qué puesto queda quien gana la plata?',
       '¿Qué transporte público va bajo tierra?',
@@ -717,10 +857,12 @@ const CARDS = [
   },
   {
     id: 66,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
-      '¿Cuál es el nombre de pila de Hoffman, el actor de «Rain Man»?',
-      '¿Cuál es el nombre de pila de Verstappen?',
-      '¿Cuál es el nombre de pila de Smith, el del bofetón en los Óscar?',
+      'Completa al actor de «Rain Man»: … Hoffman',
+      'Desierto, gasolina y coches con pinchos: «Mad…»',
+      '¿Cómo se llamaba el príncipe de Bel-Air?',
       '¿Cuántos jugadores saca un equipo de fútbol?',
     ],
     respuestas_pistas: ['Dustin', 'Max', 'Will', 'Once'],
@@ -728,10 +870,12 @@ const CARDS = [
   },
   {
     id: 67,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se dice «beicon» en inglés?',
+      '🥓 ¿Qué acompaña a los huevos en un desayuno inglés? Dilo en inglés',
       '¿Qué haces con las cartas que tiras en una partida?',
-      '¿Cómo se apellidaban Groucho y Harpo?',
+      'Puro, cejas y bigote pintados: Groucho…',
       '¿Cómo llamarías a un plato muy grande?',
     ],
     respuestas_pistas: ['Bacon', 'Descartes', 'Marx', 'Platón'],
@@ -739,52 +883,62 @@ const CARDS = [
   },
   {
     id: 68,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo se llama la asistenta de «Dos hombres y medio»?',
-      '¿Cuál era el nombre de pila de Flores, «La Faraona»?',
-      '¿Cuál es el nombre de pila de Iglesias, el de «Bailando»?',
-      '¿Cuál es el nombre de pila de Banderas?',
+      'Completa la película alemana: «Corre, …, corre»',
+      '¿Qué rey inglés tuvo seis esposas? Con el nombre basta',
+      'Malagueño, el Zorro y el Gato con Botas: … Banderas',
     ],
-    respuestas_pistas: ['Berta', 'Lola', 'Enrique', 'Antonio'],
+    respuestas_pistas: ['Berta', 'Lola', 'Enrique (VIII)', 'Antonio'],
     vinculo: 'Personajes de «La que se avecina»',
   },
   {
     id: 69,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se apellida Speedy, el ratón más veloz de México?',
-      '¿Cómo se apellida Luis, el goleador uruguayo famoso por sus mordiscos?',
-      '¿Cómo se apellida Rick, el abuelo de Morty?',
+      '«¡Ándale, ándale! ¡Arriba, arriba!» Completa: Speedy…',
+      'Le pegó un mordisco a Chiellini en un Mundial. ¿Cómo se apellida?',
+      'Científico, eructa y mete en líos a su nieto Morty: Rick…',
       '¿Quién arregla suelas y tacones?',
     ],
-    respuestas_pistas: ['González', 'Suárez', 'Sánchez', 'Zapatero'],
+    respuestas_pistas: ['González', '(Luis) Suárez', 'Sánchez', 'Zapatero'],
     vinculo: 'Presidentes del Gobierno de España',
   },
   {
     id: 70,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se apellida el actor Denzel?',
+      '¿Cuál es la capital de Estados Unidos?',
       '¿Cómo se llama el balón de «Náufrago»?',
-      '¿Cómo se apellida Harrison, el actor de Indiana Jones?',
-      '¿Cómo se apellidaba Michael, el rey del pop?',
+      'Ha sido Han Solo e Indiana Jones: Harrison…',
+      'Un guante blanco y andar hacia atrás: Michael…',
     ],
     respuestas_pistas: ['Washington', 'Wilson', 'Ford', 'Jackson'],
     vinculo: 'Presidentes de Estados Unidos',
   },
   {
     id: 71,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
-      '¿Cuál es el nombre de pila de Tejero, el portero de «Aquí no hay quien viva»?',
-      '¿Cómo se llamaba el marido de la reina en «The Crown»?',
-      '¿Cuál es el nombre de pila de la Pantoja?',
-      '¿Cuál es el nombre de pila del tenista Alcaraz?',
+      'Lo llamaban «el Niño» y marcó en la final de la Eurocopa de 2008. ¿Cómo se llama?',
+      '¿Qué amigo de Mafalda tiene dientes de conejo?',
+      '¿Qué reina inglesa vivía rodeada de corgis?',
+      'Murciano, sonriente y con unas dejadas imposibles. ¿Cómo se llama?',
     ],
-    respuestas_pistas: ['Fernando', 'Felipe', 'Isabel', 'Carlos'],
+    respuestas_pistas: ['Fernando (Torres)', 'Felipe', 'Isabel', 'Carlos (Alcaraz)'],
     vinculo: 'Nombres de reyes y reinas de España',
   },
   {
     id: 72,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
-      '¿Cómo se dice «dragón» en latín?',
+      '¿Qué constelación significa «dragón» en latín?',
       '¿Qué bebida es típica de los piratas?',
       '¿Qué mira un hombre lobo antes de transformarse?',
       '¿Cómo se llama el príncipe casado con Meghan Markle?',
@@ -794,6 +948,8 @@ const CARDS = [
   },
   {
     id: 73,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Cómo se llama una canción para dormir a un bebé?',
       '¿Qué cadena de hamburgueserías tiene a una niña pelirroja en el logo?',
@@ -805,39 +961,47 @@ const CARDS = [
   },
   {
     id: 74,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
-      '¿Cuál es el nombre de pila de Scholz, el canciller alemán que sucedió a Merkel?',
-      '¿Cuál es el nombre de pila de Zimmer, compositor de «El rey león» y «Dune»?',
-      '¿Cuál es el nombre de pila de De Armas, la actriz de «Blonde»?',
-      '¿Cuál es el nombre de pila de Pataky?',
+      '¿Cómo se llama el conde malvado de «Una serie de catastróficas desdichas»?',
+      'Pone música épica a todo, de «Gladiator» a «Dune»: … Zimmer',
+      'Perdió la cabeza por culpa de Enrique VIII: … Bolena',
+      'En la vida real está casada con Thor: … Pataky',
     ],
     respuestas_pistas: ['Olaf', 'Hans', 'Ana (Anna)', 'Elsa'],
     vinculo: 'Personajes de «Frozen»',
   },
   {
     id: 75,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se llama un anuncio alargado en una página web?',
-      '¿Cómo se apellida Sarah Jessica, de «Sexo en Nueva York»?',
+      '«Acepta las cookies.» ¿Cómo se llama ese cartel que te tapa la web?',
+      'Manhattan, tres amigas y demasiados zapatos: Sarah Jessica…',
       '¿Qué palabra completa el nombre del rapero «Lil…», el de «Lollipop»?',
-      '¿Qué familia gobierna Invernalia en «Juego de tronos»?',
+      '«Se acerca el invierno.» ¿De qué familia es el lema?',
     ],
     respuestas_pistas: ['Banner (Hulk)', 'Parker (Spider-Man)', 'Wayne (Batman)', 'Stark (Iron Man)'],
     vinculo: 'Apellidos de superhéroes',
   },
   {
     id: 76,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
-      '¿Cuál es el nombre de pila de Waller-Bridge, la creadora de «Fleabag»?',
-      '¿Cómo se apellidaba Bob, el pintor de paisajes con pelo afro?',
-      '¿Cuál es el nombre de pila de McAdams, de «El diario de Noa»?',
-      '¿Cuál es el nombre de pila de la cantante Naranjo?',
+      'Completa a las hermanas de «Embrujadas»: Prue, Piper y…',
+      'Pelo afro y arbolitos felices en la tele: Bob…',
+      '¿Cómo se llama la protagonista de «Glee», la que siempre quiere el solo?',
+      'Melena bicolor y vozarrón. Completa a la cantante de «Desátame»: … Naranjo',
     ],
     respuestas_pistas: ['Phoebe', 'Ross', 'Rachel', 'Mónica'],
     vinculo: 'Personajes de «Friends»',
   },
   {
     id: 77,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Qué verbo significa «regresar»?',
       '¿Cómo se llaman los zapatos que te hacen más alta?',
@@ -849,6 +1013,8 @@ const CARDS = [
   },
   {
     id: 78,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿En qué ciudad juega el Bayern?',
       '¿Qué edificio del aeropuerto pisas antes de embarcar?',
@@ -860,6 +1026,8 @@ const CARDS = [
   },
   {
     id: 79,
+    tema: 'cine',
+    dificultad: 'normal',
     pistas: [
       '¿Qué otra palabra significa «procedencia»?',
       '¿Qué tienes si no consigues dormir?',
@@ -871,28 +1039,34 @@ const CARDS = [
   },
   {
     id: 80,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Qué significa «Fantasy» en «Final Fantasy»?',
       '¿Qué tiene alguien muy agradable y atractivo?',
       '¿Qué héroe griego tuvo que completar doce trabajos?',
-      '¿Cómo se apellida Usain, el hombre más rápido del mundo?',
+      '9,58 segundos y pose de arquero: Usain…',
     ],
     respuestas_pistas: ['Fantasía', 'Encanto', 'Hércules', 'Bolt'],
     vinculo: 'Películas de Disney',
   },
   {
     id: 81,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
-      '¿Cómo se dice «agosto» en inglés?',
+      '¿En qué mes está media España en la playa? Dilo en inglés',
       '¿Qué chaqueta de punto se abrocha por delante?',
       '¿Qué dicen que te devuelve lo malo que haces?',
-      '¿Qué palabra completa el exitazo de PSY «Gangnam…»?',
+      'El baile del caballo invisible: «Gangnam…»',
     ],
     respuestas_pistas: ['August', 'Cardigan (cárdigan)', 'Karma', 'Style'],
     vinculo: 'Canciones de Taylor Swift',
   },
   {
     id: 82,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
       '¿Cuál es el primer libro de la Biblia?',
       '¿Qué estado de paz total buscan los budistas?',
@@ -904,9 +1078,11 @@ const CARDS = [
   },
   {
     id: 83,
+    tema: 'musica',
+    dificultad: 'normal',
     pistas: [
       '¿Qué escritor del Siglo de Oro llevaba unas gafas muy famosas?',
-      '¿Cuál es el nombre de pila de la actriz Sánchez-Gijón?',
+      'Centrocampista del Barça con varios Balones de Oro: … Bonmatí',
       '¿Quién es el compañero de Josh en la serie de Nickelodeon?',
       '¿Qué palabra va delante de «Floyd» en el grupo de «The Wall»?',
     ],
@@ -915,6 +1091,8 @@ const CARDS = [
   },
   {
     id: 84,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿Qué sientes si otro tiene justo lo que tú quieres?',
       '¿Qué te da encontrar un pelo en la sopa?',
@@ -926,10 +1104,12 @@ const CARDS = [
   },
   {
     id: 85,
+    tema: 'musica',
+    dificultad: 'facil',
     pistas: [
       '¿Qué es el hígado?',
       '¿Qué es lo contrario de «alto»?',
-      '¿Qué forma tiene el botón de reproducir?',
+      '▶️ ¿Qué forma tiene esto?',
       '¿Qué se le agota al móvil al final del día?',
     ],
     respuestas_pistas: ['Órgano', 'Bajo', 'Triángulo', 'Batería'],
@@ -937,6 +1117,8 @@ const CARDS = [
   },
   {
     id: 86,
+    tema: 'mundo',
+    dificultad: 'normal',
     pistas: [
       '¿Cómo está el agua que no está ni fría ni caliente?',
       '¿Qué palabra va delante de «Ga Ga» en la canción de Queen?',
@@ -948,6 +1130,8 @@ const CARDS = [
   },
   {
     id: 87,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué se golpea con la raqueta en el bádminton?',
       '¿Dónde trabajan aislados Robert Pattinson y Willem Dafoe en una película en blanco y negro?',
@@ -959,17 +1143,21 @@ const CARDS = [
   },
   {
     id: 88,
+    tema: 'ocio',
+    dificultad: 'facil',
     pistas: [
-      '¿Cómo se dice «sapo» en inglés?',
-      '¿Cómo se llama la novia del pato Donald?',
-      '¿Cómo se dice «melocotón» en inglés?',
-      '¿Cuál es el nombre de pila de Casas, el actor de «Tres metros sobre el cielo»?',
+      '«Sapo» en inglés. Y no, no es «frog»',
+      'Completa la pareja de patos: Donald y…',
+      '🍑 ¿Cómo se llama esta fruta en inglés?',
+      'Pitillos, gafas de sol y marido de Alaska: … Vaquerizo',
     ],
     respuestas_pistas: ['Toad', 'Daisy', 'Peach', 'Mario'],
     vinculo: 'Personajes de «Super Mario»',
   },
   {
     id: 89,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué operación da 4 si la haces con el 16: la … cuadrada?',
       '¿Qué parte del pan de molde quitan muchos niños?',
@@ -981,6 +1169,8 @@ const CARDS = [
   },
   {
     id: 90,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué se ve en el logo de los Rolling Stones, además de los labios?',
       '¿Qué compras en Ticketmaster?',
@@ -992,17 +1182,21 @@ const CARDS = [
   },
   {
     id: 91,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué usas para secarte en la playa?',
       '¿Qué pita el árbitro si hay falta dentro del área?',
       '¿Qué cubos con puntos necesitas para jugar al parchís?',
-      '¿Qué hay en el cubo donde vive Óscar el Gruñón?',
+      '¿Qué hay que bajar cada noche y nadie quiere hacerlo?',
     ],
     respuestas_pistas: ['Toalla', 'Penalti', 'Dados', 'Basura'],
     vinculo: 'Se pueden tirar',
   },
   {
     id: 92,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué se les pone a las fresas por encima?',
       '¿Qué vende IKEA para que lo ensambles en casa?',
@@ -1014,6 +1208,8 @@ const CARDS = [
   },
   {
     id: 93,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué se mete en una urna?',
       '¿Qué falta en el título de Ricardo Darín «El … de sus ojos»?',
@@ -1025,6 +1221,8 @@ const CARDS = [
   },
   {
     id: 94,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué línea separa dos países?',
       '¿Qué significa «Street» en «Wall Street»?',
@@ -1036,17 +1234,21 @@ const CARDS = [
   },
   {
     id: 95,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿En qué juego de casino apuestas al rojo o al negro?',
       '¿Qué cuelgas en la pared y cambias cada mes de enero?',
       '¿Qué pasatiempo japonés tiene una cuadrícula de nueve por nueve?',
-      '¿Qué usa E.T. para hablar con su casa?',
+      '«Mi casa…» ¿Qué aparato necesita E.T.?',
     ],
     respuestas_pistas: ['Ruleta', 'Calendario', 'Sudoku', 'Teléfono'],
     vinculo: 'Tienen números',
   },
   {
     id: 96,
+    tema: 'casa',
+    dificultad: 'facil',
     pistas: [
       '¿Qué escanean de cada producto en la caja del súper?',
       '¿Qué personaje con gafas hay que buscar entre la multitud?',
@@ -1058,10 +1260,12 @@ const CARDS = [
   },
   {
     id: 97,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
       '¿En qué vehículo vivían todos, según los Beatles?',
       '¿A quién persigue el gato Silvestre?',
-      '¿Quiénes son los ayudantes de Gru?',
+      'Hablan raro, adoran los plátanos y trabajan para Gru. ¿Quiénes son?',
       '¿Qué Pokémon acompaña a Ash?',
     ],
     respuestas_pistas: ['Submarino', 'Piolín', '(Los) Minions', 'Pikachu'],
@@ -1069,17 +1273,21 @@ const CARDS = [
   },
   {
     id: 98,
+    tema: 'cine',
+    dificultad: 'facil',
     pistas: [
-      '¿Quién robó la Navidad?',
+      'Odia los villancicos, vive en una cueva y tiene un perro llamado Max. ¿Quién es?',
       '¿Cómo se llama el bebé al que protege el Mandaloriano?',
-      '¿En qué se transforma Bruce Banner cuando se enfada?',
-      '¿Qué ogro se casa con Fiona?',
+      'Bruce Banner tiene muy mal perder. ¿En qué se convierte?',
+      'Vive en un pantano con un burro que no se calla. ¿Quién es?',
     ],
     respuestas_pistas: ['(El) Grinch', 'Grogu', 'Hulk', 'Shrek'],
     vinculo: 'Son verdes',
   },
   {
     id: 99,
+    tema: 'casa',
+    dificultad: 'normal',
     pistas: [
       '¿Qué verbo significa identificar a alguien que ya conocías?',
       '¿Qué aparato te caza si conduces demasiado rápido?',
@@ -1091,6 +1299,8 @@ const CARDS = [
   },
   {
     id: 100,
+    tema: 'mundo',
+    dificultad: 'facil',
     pistas: [
       '¿Qué son la gula, la ira y la pereza?',
       '¿Qué escribió J. K. Rowling sobre Harry Potter?',
@@ -1102,4 +1312,4 @@ const CARDS = [
   },
 ];
 
-if (typeof module !== 'undefined') module.exports = { CARDS };
+if (typeof module !== 'undefined') module.exports = { CARDS, TEMAS };

@@ -14,21 +14,41 @@ const store = {
   set(key, value) {
     try {
       localStorage.setItem('vinculo.' + key, JSON.stringify(value));
+      return true;
     } catch {
-      /* sin almacenamiento se juega igual, solo que no se guarda la partida */
+      return false; // sin almacenamiento se juega igual, solo que no se guarda la partida
     }
   },
 };
 
+let own = store.get('propias', []); // tarjetas creadas en este móvil
 let game = store.get('game', null);
-if (game) Game.addCards(game, CARDS.map((c) => c.id));
-let setup = { mode: 'teams', count: 2, names: ['', '', '', ''], classic: false, ...store.get('setup', {}) };
-let screen = 'home'; // 'home' | 'setup' | 'game'
+let undo = game ? store.get('undo', []) : [];
+// `off` son los temas desmarcados; `easy` deja solo las tarjetas fáciles.
+let setup = { mode: 'teams', count: 2, names: ['', '', '', ''], classic: false, off: [], easy: false, ...store.get('setup', {}) };
+let screen = 'home'; // 'home' | 'setup' | 'cards' | 'form' | 'game'
+let editing = null; // tarjeta propia abierta en el formulario; null si es nueva
+
+const allCards = () => [...CARDS, ...own];
+const poolIds = ({ off, easy }) =>
+  allCards()
+    .filter((c) => !off.includes(c.tema) && (!easy || c.dificultad === 'facil'))
+    .map((c) => c.id);
+
+// Pone al día la partida guardada con las tarjetas añadidas o borradas.
+function syncGame() {
+  if (!game) return;
+  const ids = allCards().map((c) => c.id);
+  for (const id of [...game.cardIds, game.card]) if (id !== null && !ids.includes(id)) Game.removeCard(game, id);
+  Game.addCards(game, poolIds(game.filter ?? { off: [], easy: false }));
+  if (!game.cardIds.length) Game.addCards(game, ids);
+}
+syncGame();
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const defaultName = (i) => `${setup.mode === 'pass' ? 'Jugador' : 'Equipo'} ${i + 1}`;
-const card = () => CARDS.find((c) => c.id === game.card);
+const card = () => allCards().find((c) => c.id === game.card);
 const teamName = (t) => esc(game.teams[t].name);
 
 /* ---------- Piezas ---------- */
@@ -57,6 +77,15 @@ const answerList = (c) => `
     ${c.pistas.map((p, i) => `<li><span>${esc(p)}</span><strong>${esc(c.respuestas_pistas[i])}</strong></li>`).join('')}
   </ol>`;
 
+const undoButton = () =>
+  undo.length ? `<button class="mini" data-do="undo">Deshacer: ${undo.at(-1).label}</button>` : '';
+
+function poolNote() {
+  const n = poolIds(setup).length;
+  if (!n) return 'Elige al menos un tema con tarjetas.';
+  return `${n} ${n === 1 ? 'tarjeta' : 'tarjetas'} en juego.${n < 15 ? ' Son pocas: pueden repetirse en la misma partida.' : ''}`;
+}
+
 /* ---------- Pantallas ---------- */
 
 const views = {
@@ -76,9 +105,61 @@ const views = {
         }
         <button class="btn red" data-do="setup" data-arg="teams">Por equipos<small>De 2 a 4 equipos y alguien que presenta</small></button>
         <button class="btn green" data-do="setup" data-arg="pass">Pasa el móvil<small>Un solo dispositivo y lector rotatorio</small></button>
-        <button class="btn plain" data-do="rules">Cómo jugar</button>
+        <div class="pair">
+          <button class="btn plain" data-do="cards">Crear tarjetas</button>
+          <button class="btn plain" data-do="rules">Cómo jugar</button>
+        </div>
       </div>
     </section>`,
+
+  cards: () => `
+    <section class="screen">
+      <header class="bar"><button class="mini" data-do="home">Atrás</button></header>
+      <h1 tabindex="-1">Nuestras tarjetas</h1>
+      ${
+        own.length
+          ? `<p>Salen mezcladas con las demás. Ojo, aquí se ven los vínculos.</p>
+      <ul class="own">
+        ${own
+          .map(
+            (c) => `<li>
+          <strong>${esc(c.vinculo)}</strong>
+          <button class="mini" data-do="editCard" data-arg="${c.id}" aria-label="Editar ${esc(c.vinculo)}">Editar</button>
+          <button class="mini" data-do="askDelete" data-arg="${c.id}" aria-label="Borrar ${esc(c.vinculo)}">Borrar</button>
+        </li>`
+          )
+          .join('')}
+      </ul>`
+          : `<p class="lead">Aún no hay ninguna. Piensa en algo que una a vuestro grupo, como «Exnovios de Marta» o «Sitios donde hemos perdido las llaves», y busca cuatro respuestas.</p>`
+      }
+      <footer class="dock"><button class="btn red" data-do="newCard">Crear tarjeta</button></footer>
+    </section>`,
+
+  form: () => {
+    const c = editing ?? store.get('borrador', null) ?? { vinculo: '', pistas: [], respuestas_pistas: [] };
+    const field = (name, label, value, max) => `
+      <label class="field"><span>${label}</span>
+        <input name="${name}" maxlength="${max}" value="${esc(value ?? '')}" required enterkeyhint="next"></label>`;
+    return `
+    <section class="screen">
+      <header class="bar"><button class="mini" data-do="cards">Atrás</button></header>
+      <h1 tabindex="-1">${editing ? 'Editar tarjeta' : 'Tarjeta nueva'}</h1>
+      <form id="card-form" class="form" autocomplete="off">
+        ${field('vinculo', '¿Qué une las cuatro respuestas?', c.vinculo, 80)}
+        <p>Pon primero la pista más difícil y deja la más fácil para el final.</p>
+        ${[0, 1, 2, 3]
+          .map(
+            (i) => `<fieldset class="clue-edit"><legend>Pista ${i + 1}</legend>
+          ${field(`pista${i}`, 'Pregunta', c.pistas[i], 120)}
+          ${field(`respuesta${i}`, 'Respuesta', c.respuestas_pistas[i], 60)}
+        </fieldset>`
+          )
+          .join('')}
+        <p id="card-error" role="alert"></p>
+        <button class="btn red" type="submit">Guardar tarjeta</button>
+      </form>
+    </section>`;
+  },
 
   setup: () => `
     <section class="screen">
@@ -112,7 +193,22 @@ const views = {
           <span class="track" aria-hidden="true"></span>
           <span><strong>Modo clásico</strong>Pueden tocar letras repetidas, que se canjean para robar o elegir letra. Partidas más largas.</span>
         </label>
-        <button class="btn red" type="submit">Empezar partida</button>
+        <fieldset class="themes">
+          <legend>Temas</legend>
+          ${Object.entries(TEMAS)
+            .filter(([key]) => key !== 'propias' || own.length)
+            .map(
+              ([key, name]) => `<label><input type="checkbox" name="tema" value="${key}" ${setup.off.includes(key) ? '' : 'checked'}><span>${name}</span></label>`
+            )
+            .join('')}
+        </fieldset>
+        <label class="switch">
+          <input type="checkbox" name="easy" role="switch" ${setup.easy ? 'checked' : ''}>
+          <span class="track" aria-hidden="true"></span>
+          <span><strong>Solo fáciles</strong>Para jugar con niños o con quien no ve tantas series.</span>
+        </label>
+        <p id="pool-note" role="status">${poolNote()}</p>
+        <button class="btn red" type="submit" ${poolIds(setup).length ? '' : 'disabled'}>Empezar partida</button>
       </form>
     </section>`,
 
@@ -123,6 +219,7 @@ const views = {
         <button class="mini" data-do="rules">Cómo jugar</button>
       </header>
       <h1 tabindex="-1">Marcador</h1>
+      ${undoButton() && `<div class="tools">${undoButton()}</div>`}
       <div class="teams">
         ${game.teams
           .map((team, t) => {
@@ -183,6 +280,10 @@ const views = {
           })
           .join('')}
       </ol>
+      <div class="tools">
+        <button class="mini" data-do="skip">Saltar tarjeta</button>
+        ${undoButton()}
+      </div>
       <footer class="dock">
         ${
           last
@@ -212,7 +313,10 @@ const views = {
       <p class="lead">Responde</p>
       <h1 class="giant" tabindex="-1">${teamName(game.answering)}</h1>
       <p class="lead">Di en voz alta qué une las respuestas. Después, comprobadlo.</p>
-      <footer class="dock"><button class="btn yellow" data-do="askAnswer">Ver respuesta oculta</button></footer>
+      <footer class="dock">
+        <button class="btn yellow" data-do="askAnswer">Ver respuesta oculta</button>
+        <button class="btn plain" data-do="undo">No ha sido ${teamName(game.answering)}, cambiar</button>
+      </footer>
     </section>`,
 
   answer: () => {
@@ -243,6 +347,7 @@ const views = {
       <p class="lead">El vínculo era</p>
       <p class="solution">${esc(c.vinculo)}</p>
       ${answerList(c)}
+      ${undoButton() && `<div class="tools">${undoButton()}</div>`}
       <footer class="dock"><button class="btn yellow" data-do="leaveResult">${game.winner === null ? 'Ver marcador' : 'Ver quién gana'}</button></footer>
     </section>`;
   },
@@ -253,6 +358,7 @@ const views = {
       <h1 class="giant" tabindex="-1">¡Gana ${teamName(game.winner)}!</h1>
       ${teamChain(game.teams[game.winner])}
       <p class="lead">En ${game.round} ${game.round === 1 ? 'ronda' : 'rondas'}</p>
+      ${undoButton() && `<div class="tools">${undoButton()}</div>`}
       <footer class="dock">
         <button class="btn yellow" data-do="rematch">Revancha</button>
         <button class="btn plain" data-do="finish">Volver al inicio</button>
@@ -287,7 +393,19 @@ function render() {
 
 function commit() {
   store.set('game', game);
+  store.set('undo', undo);
   render();
+}
+
+// Guarda cómo estaba la partida justo antes de una acción que se puede deshacer.
+function remember(label) {
+  undo = [...undo, { label, game: JSON.stringify(game) }].slice(-5);
+}
+
+// Las tarjetas vistas salen las últimas en la próxima partida.
+function markSeen() {
+  const seen = [...new Set([...store.get('seen2', []), game.card])];
+  store.set('seen2', seen.length >= allCards().length ? [game.card] : seen);
 }
 
 /* ---------- Diálogos ---------- */
@@ -343,13 +461,17 @@ function chooseDialog(t) {
 /* ---------- Acciones ---------- */
 
 function start(names) {
+  const filter = { off: setup.off, easy: setup.easy };
+  const ids = poolIds(filter);
+  undo = [];
   game = Game.create({
     mode: setup.mode,
     classic: setup.classic,
     names,
-    cardIds: CARDS.map((c) => c.id),
+    cardIds: ids.length ? ids : allCards().map((c) => c.id),
     seen: store.get('seen2', []),
   });
+  game.filter = filter;
   screen = 'game';
   commit();
 }
@@ -378,10 +500,21 @@ const actions = {
   close: () => $dialog.close(),
 
   startRound() {
+    undo = [];
     Game.startRound(game);
-    // Al completar la vuelta a todas las tarjetas, el historial vuelve a empezar.
-    const seen = [...new Set([...store.get('seen2', []), game.card])];
-    store.set('seen2', seen.length >= CARDS.length ? [game.card] : seen);
+    markSeen();
+    commit();
+  },
+  skip() {
+    remember('saltar tarjeta');
+    Game.skip(game);
+    markSeen();
+    commit();
+  },
+  undo() {
+    const last = undo.pop();
+    if (!last) return;
+    game = JSON.parse(last.game);
     commit();
   },
   ready() {
@@ -402,6 +535,7 @@ const actions = {
     commit();
   },
   pickTeam(t) {
+    remember('quién responde');
     Game.pickTeam(game, Number(t));
     commit();
   },
@@ -423,15 +557,18 @@ const actions = {
     commit();
   },
   hit() {
+    remember('acertó');
     Game.hit(game);
     commit();
     confetti();
   },
   miss() {
+    remember('falló');
     Game.miss(game);
     commit();
   },
   giveUp() {
+    remember('nadie lo sabe');
     Game.giveUp(game);
     commit();
   },
@@ -446,6 +583,7 @@ const actions = {
   doSteal(arg) {
     const [t, rival, letter] = arg.split(',');
     $dialog.close();
+    remember('robar letra');
     Game.steal(game, Number(t), Number(rival), letter);
     commit();
     celebrateWin();
@@ -453,6 +591,7 @@ const actions = {
   doChoose(arg) {
     const [t, letter] = arg.split(',');
     $dialog.close();
+    remember('elegir letra');
     Game.choose(game, Number(t), letter);
     commit();
     celebrateWin();
@@ -461,14 +600,80 @@ const actions = {
   rematch() {
     setup.mode = game.mode;
     setup.classic = game.classic;
+    Object.assign(setup, game.filter);
     start(game.teams.map((t) => t.name));
   },
   finish() {
     game = null;
+    undo = [];
     screen = 'home';
     commit();
   },
+
+  cards() {
+    screen = 'cards';
+    render();
+  },
+  newCard() {
+    editing = null;
+    screen = 'form';
+    render();
+  },
+  editCard(id) {
+    editing = own.find((c) => c.id === id);
+    screen = 'form';
+    render();
+  },
+  askDelete(id) {
+    openDialog(`
+      <h2>¿Borrar «${esc(own.find((c) => c.id === id).vinculo)}»?</h2>
+      <p>No se puede recuperar.</p>
+      <button class="btn red" data-do="deleteCard" data-arg="${id}">Borrar tarjeta</button>
+      ${closeButton('Cancelar')}`);
+  },
+  deleteCard(id) {
+    $dialog.close();
+    saveOwn(own.filter((c) => c.id !== id));
+    undo = []; // los pasos guardados podrían volver a la tarjeta borrada
+    commit();
+  },
 };
+
+function saveOwn(cards) {
+  if (!store.set('propias', cards)) return false;
+  own = cards;
+  syncGame();
+  store.set('game', game);
+  return true;
+}
+
+function readCard() {
+  const data = new FormData(document.getElementById('card-form'));
+  const get = (name) => data.get(name).trim();
+  return {
+    id: editing?.id ?? `p${Date.now()}`,
+    tema: 'propias',
+    dificultad: 'facil', // las conocéis vosotros: entran siempre en «Solo fáciles»
+    pistas: [0, 1, 2, 3].map((i) => get(`pista${i}`)),
+    respuestas_pistas: [0, 1, 2, 3].map((i) => get(`respuesta${i}`)),
+    vinculo: get('vinculo'),
+  };
+}
+
+function submitCard() {
+  const c = readCard();
+  const $error = document.getElementById('card-error');
+  if (![c.vinculo, ...c.pistas, ...c.respuestas_pistas].every(Boolean)) {
+    $error.textContent = 'Rellena el vínculo, las cuatro preguntas y sus respuestas.';
+    return;
+  }
+  if (!saveOwn(editing ? own.map((o) => (o.id === c.id ? c : o)) : [...own, c])) {
+    $error.textContent = 'No se ha guardado: el navegador no permite guardar datos. Prueba fuera del modo incógnito.';
+    return;
+  }
+  if (!editing) store.set('borrador', null);
+  actions.cards();
+}
 
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-do]');
@@ -481,7 +686,15 @@ function readSetup() {
   setup.count = Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, Number(data.get('count')) || MIN_TEAMS));
   setup.names = setup.names.map((old, i) => data.get(`name${i}`) ?? old);
   setup.classic = data.has('classic');
+  setup.easy = data.has('easy');
+  const on = data.getAll('tema');
+  setup.off = Object.keys(TEMAS).filter((t) => !on.includes(t) && (t !== 'propias' || own.length));
 }
+
+// Lo que se escribe en una tarjeta nueva no se pierde al salir de la app.
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#card-form') && !editing) store.set('borrador', readCard());
+});
 
 document.addEventListener('change', (e) => {
   if (!e.target.closest('#setup-form')) return;
@@ -489,15 +702,19 @@ document.addEventListener('change', (e) => {
   if (e.target.name === 'count') {
     render();
     document.querySelector('[name=count]:checked').focus();
+  } else {
+    document.getElementById('pool-note').textContent = poolNote();
+    document.querySelector('#setup-form [type=submit]').disabled = !poolIds(setup).length;
   }
 });
 
 document.addEventListener('submit', (e) => {
-  if (e.target.id !== 'setup-form') return;
   e.preventDefault();
+  if (e.target.id === 'card-form') return submitCard();
   readSetup();
   const names = setup.names.slice(0, setup.count).map((n, i) => n.trim() || defaultName(i));
   store.set('setup', setup);
+  if (!poolIds(setup).length) return;
   if (!game) return start(names);
   actions.replaceGame = () => {
     $dialog.close();
