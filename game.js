@@ -3,6 +3,7 @@ const WORD = ['L', 'I', 'N', 'K', 'E', 'E'];
 const NEED = { L: 1, I: 1, N: 1, K: 1, E: 2 };
 const STEAL_COST = 2;
 const CHOOSE_COST = 3;
+const MIN_ROUNDS = WORD.length; // ninguna partida acaba antes: cada ronda da como mucho una letra
 
 function shuffle(list, rng = Math.random) {
   const a = [...list];
@@ -13,17 +14,37 @@ function shuffle(list, rng = Math.random) {
   return a;
 }
 
+// Reparte las tarjetas `first` entre las primeras del mazo para que salgan en cualquier partida.
+// Si son más de cuatro, se alternan una a una con las demás, en el orden recibido.
+function putFirst(first, rest, rng = Math.random) {
+  if (!first.length) return rest;
+  if (first.length <= 4) {
+    const fill = MIN_ROUNDS - first.length;
+    return [...shuffle([...first, ...rest.slice(0, fill)], rng), ...rest.slice(fill)];
+  }
+  const [a, b] = rng() < 0.5 ? [first, rest] : [rest, first];
+  const deck = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) deck.push(...a.slice(i, i + 1), ...b.slice(i, i + 1));
+  return deck;
+}
+
 const Game = {
-  // Las tarjetas ya vistas en otras partidas van al final del mazo.
-  create({ mode, names, classic, cardIds, seen = [] }, rng) {
+  // `seen` va de la vista hace más tiempo a la más reciente. Las vistas van al final del mazo,
+  // salvo las de `first`, que se turnan: primero las no vistas y luego las más antiguas.
+  create({ mode, names, classic, cardIds, seen = [], first = [] }, rng) {
     const fresh = cardIds.filter((id) => !seen.includes(id));
     const old = cardIds.filter((id) => seen.includes(id));
+    const deck = [...shuffle(fresh, rng), ...shuffle(old, rng)];
     return {
       mode,
       classic,
       teams: names.map((name) => ({ name, letters: { L: 0, I: 0, N: 0, K: 0, E: 0 } })),
       cardIds,
-      deck: [...shuffle(fresh, rng), ...shuffle(old, rng)],
+      deck: putFirst(
+        deck.filter((id) => first.includes(id)).sort((a, b) => seen.indexOf(a) - seen.indexOf(b)),
+        deck.filter((id) => !first.includes(id)),
+        rng
+      ),
       phase: 'board',
       round: 0,
       reader: 0,
@@ -37,11 +58,18 @@ const Game = {
   },
 
   // Mezcla en el mazo de una partida empezada las tarjetas añadidas después.
-  addCards(g, cardIds, rng) {
+  addCards(g, cardIds, first = [], rng) {
     const added = cardIds.filter((id) => !g.cardIds.includes(id));
     if (!added.length) return;
     g.cardIds.push(...added);
-    g.deck = shuffle([...g.deck, ...added], rng);
+    const isFirst = (id) => first.includes(id);
+    const rest = g.deck.filter((id) => !isFirst(id));
+    const others = added.filter((id) => !isFirst(id));
+    g.deck = putFirst(
+      [...added, ...g.deck].filter(isFirst),
+      others.length ? shuffle([...rest, ...others], rng) : rest,
+      rng
+    );
   },
 
   missing(team) {

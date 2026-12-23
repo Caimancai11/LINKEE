@@ -1,5 +1,5 @@
 // Responde desde la caché al instante y la actualiza por detrás para la próxima visita.
-const CACHE = 'vinculo-v4';
+const CACHE = 'vinculo-v6';
 const SHELL = [
   './', 'styles.css', 'cards.js', 'game.js', 'confetti.js', 'app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

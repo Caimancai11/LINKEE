@@ -30,6 +30,7 @@ let screen = 'home'; // 'home' | 'setup' | 'cards' | 'form' | 'game'
 let editing = null; // tarjeta propia abierta en el formulario; null si es nueva
 
 const allCards = () => [...CARDS, ...own];
+const ownIds = () => own.map((c) => c.id);
 const poolIds = ({ off, easy }) =>
   allCards()
     .filter((c) => !off.includes(c.tema) && (!easy || c.dificultad === 'facil'))
@@ -40,7 +41,7 @@ function syncGame() {
   if (!game) return;
   const ids = allCards().map((c) => c.id);
   for (const id of [...game.cardIds, game.card]) if (id !== null && !ids.includes(id)) Game.removeCard(game, id);
-  Game.addCards(game, poolIds(game.filter ?? { off: [], easy: false }));
+  Game.addCards(game, poolIds(game.filter ?? { off: [], easy: false }), ownIds());
   if (!game.cardIds.length) Game.addCards(game, ids);
 }
 syncGame();
@@ -118,7 +119,7 @@ const views = {
       <h1 tabindex="-1">Nuestras tarjetas</h1>
       ${
         own.length
-          ? `<p>Salen mezcladas con las demás. Ojo, aquí se ven los vínculos.</p>
+          ? `<p>Entran en todas las partidas, salvo que las quites al configurarla. Ojo, aquí se ven los vínculos.</p>
       <ul class="own">
         ${own
           .map(
@@ -193,10 +194,19 @@ const views = {
           <span class="track" aria-hidden="true"></span>
           <span><strong>Modo clásico</strong>Pueden tocar letras repetidas, que se canjean para robar o elegir letra. Partidas más largas.</span>
         </label>
+        ${
+          own.length
+            ? `<label class="switch">
+          <input type="checkbox" name="tema" value="propias" role="switch" ${setup.off.includes('propias') ? '' : 'checked'}>
+          <span class="track" aria-hidden="true"></span>
+          <span><strong>Incluir nuestras tarjetas (${own.length})</strong>Salen en todas las partidas, alternadas con las demás.</span>
+        </label>`
+            : ''
+        }
         <fieldset class="themes">
           <legend>Temas</legend>
           ${Object.entries(TEMAS)
-            .filter(([key]) => key !== 'propias' || own.length)
+            .filter(([key]) => key !== 'propias')
             .map(
               ([key, name]) => `<label><input type="checkbox" name="tema" value="${key}" ${setup.off.includes(key) ? '' : 'checked'}><span>${name}</span></label>`
             )
@@ -402,10 +412,12 @@ function remember(label) {
   undo = [...undo, { label, game: JSON.stringify(game) }].slice(-5);
 }
 
-// Las tarjetas vistas salen las últimas en la próxima partida.
+// Las tarjetas vistas salen las últimas en la próxima partida. La recién vista va al final.
 function markSeen() {
-  const seen = [...new Set([...store.get('seen2', []), game.card])];
-  store.set('seen2', seen.length >= allCards().length ? [game.card] : seen);
+  const seen = [...store.get('seen2', []).filter((id) => id !== game.card), game.card];
+  // Al verlas todas se empieza de cero, pero las propias conservan su turno.
+  const restart = () => seen.filter((id) => id === game.card || ownIds().includes(id));
+  store.set('seen2', seen.length >= allCards().length ? restart() : seen);
 }
 
 /* ---------- Diálogos ---------- */
@@ -470,6 +482,7 @@ function start(names) {
     names,
     cardIds: ids.length ? ids : allCards().map((c) => c.id),
     seen: store.get('seen2', []),
+    first: ownIds(),
   });
   game.filter = filter;
   screen = 'game';
@@ -489,6 +502,7 @@ const actions = {
   },
   setup(mode) {
     setup.mode = mode;
+    setup.off = setup.off.filter((t) => t !== 'propias'); // quitarlas vale solo para una partida
     screen = 'setup';
     render();
   },
