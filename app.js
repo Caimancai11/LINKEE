@@ -348,7 +348,7 @@ function start(names) {
     classic: setup.classic,
     names,
     cardIds: CARDS.map((c) => c.id),
-    seen: store.get('seen', []),
+    seen: store.get('seen2', []),
   });
   screen = 'game';
   commit();
@@ -380,8 +380,8 @@ const actions = {
   startRound() {
     Game.startRound(game);
     // Al completar la vuelta a todas las tarjetas, el historial vuelve a empezar.
-    const seen = [...new Set([...store.get('seen', []), game.card])];
-    store.set('seen', seen.length >= CARDS.length ? [game.card] : seen);
+    const seen = [...new Set([...store.get('seen2', []), game.card])];
+    store.set('seen2', seen.length >= CARDS.length ? [game.card] : seen);
     commit();
   },
   ready() {
